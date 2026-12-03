@@ -36,10 +36,20 @@ export type Block =
   | { type: "stats"; items: { value: string; label: string }[] }
   /** Question cards. `plain` drops the arrow before the answer (e.g. audit cards); `placeholder` adds an amber draft note. */
   | { type: "cards"; plain?: boolean; items: { chip: string; title: string; answer: string; placeholder?: string }[] }
-  | { type: "rules"; items: { lead: string; text: string }[] }
+  /** Numbered rules; `bullets` renders an unordered list instead. */
+  | { type: "rules"; bullets?: boolean; items: { lead: string; text: string; placeholder?: string }[] }
   | { type: "tree"; items: { title: string; children: string[] }[] }
   | { type: "table"; head: string[]; rows: string[][]; quoteLastColumn?: boolean }
-  | { type: "feature"; eyebrow: string; title: string; paragraphs: string[]; figures: Figure[] }
+  /** Text beside figures. `placeholder` follows the last paragraph; `notes` are amber boxes in the figure column. */
+  | {
+      type: "feature";
+      eyebrow: string;
+      title: string;
+      paragraphs: string[];
+      placeholder?: string;
+      figures?: Figure[];
+      notes?: { label: string; text: string }[];
+    }
   | { type: "measures"; items: { title: string; before: string; after: string }[] }
   | { type: "reframe"; was: string; now: string }
   /** Drafting note: something still to add. Shown as a dashed amber box. */
@@ -130,8 +140,8 @@ function BlockView({ b }: { b: Block }) {
     case "cards":
       return (
         <div className="cs-cards">
-          {b.items.map((c) => (
-            <div key={c.chip} className="cs-card">
+          {b.items.map((c, i) => (
+            <div key={i} className="cs-card">
               <span className="cs-chip">{c.chip}</span>
               <h4 className="cs-card-title">{c.title}</h4>
               <p className="cs-card-answer">
@@ -149,10 +159,11 @@ function BlockView({ b }: { b: Block }) {
       );
     case "rules":
       return (
-        <ol className="cs-rules">
+        <ol className={`cs-rules${b.bullets ? " is-bullets" : ""}`}>
           {b.items.map((r) => (
             <li key={r.lead}>
               <strong>{r.lead}</strong> {r.text}
+              {r.placeholder && <> <Placeholder>{r.placeholder}</Placeholder></>}
             </li>
           ))}
         </ol>
@@ -206,15 +217,19 @@ function BlockView({ b }: { b: Block }) {
           <div className="cs-feature-text">
             <p className="cs-eyebrow is-accent">{b.eyebrow}</p>
             <h4 className="cs-h4">{b.title}</h4>
-            {b.paragraphs.map((p) => (
+            {b.paragraphs.map((p, i) => (
               <p key={p} className="cs-p">
                 {p}
+                {b.placeholder && i === b.paragraphs.length - 1 && <> <Placeholder>{b.placeholder}</Placeholder></>}
               </p>
             ))}
           </div>
           <div className="cs-feature-figs">
-            {b.figures.map((f) => (
+            {b.figures?.map((f) => (
               <FigureView key={f.src} f={f} />
+            ))}
+            {b.notes?.map((n) => (
+              <BlockView key={n.label + n.text} b={{ type: "note", ...n }} />
             ))}
           </div>
         </div>

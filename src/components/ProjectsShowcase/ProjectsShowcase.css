@@ -310,6 +310,8 @@
 .cs-rules li { counter-increment: cs-rule; position: relative; padding-left: 30px; font-size: 1.125rem; line-height: 1.6; color: #a3a6ad; }
 .cs-rules li::before { content: counter(cs-rule) "."; position: absolute; left: 0; font: 500 0.9375rem / 1.85 var(--ps-mono); color: var(--cs-accent); }
 .cs-rules strong { color: var(--ps-fg); font-weight: 600; }
+.cs-rules.is-bullets li { padding-left: 20px; }
+.cs-rules.is-bullets li::before { content: "•"; font: inherit; color: var(--cs-accent); }
 
 /* Table */
 .cs-table-wrap { overflow-x: auto; border: 1px solid var(--cs-line); border-radius: 12px; background: var(--cs-card); }
