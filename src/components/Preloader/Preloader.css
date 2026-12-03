@@ -1,0 +1,58 @@
+/* Intro preloader. Tweak the custom properties to restyle it. */
+.pl-curtain {
+  --pl-bg: #eceae6; /* curtain colour */
+  --pl-fg: #0c0d0f; /* word colour */
+  --pl-font: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --pl-size: clamp(2.5rem, 7vw, 4.5rem);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-bg);
+  color: var(--pl-fg);
+  will-change: transform;
+}
+
+/* The curved bottom edge hangs just below the curtain, out of view until the curtain lifts. */
+.pl-curve {
+  position: absolute;
+  top: calc(100% - 1px); /* 1px overlap hides any seam */
+  left: 0;
+  width: 100%;
+  height: var(--pl-curve, 22vh);
+  transform-origin: top center;
+  pointer-events: none;
+  overflow: visible;
+}
+.pl-curve path {
+  fill: var(--pl-bg);
+}
+
+.pl-word {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font: 600 var(--pl-size) / 1 var(--pl-font);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.pl-dot {
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
